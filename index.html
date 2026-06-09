@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Франкенстек или оркестр? · Solar</title>
+<meta name="description" content="Доклад для руководителей ИБ и ИТ: почему ценность РБПО живёт в стыках между инструментами, а не в отдельных пилотах. Со встроенным калькулятором синергии.">
+<meta name="theme-color" content="#13161D">
+<meta name="author" content="Дмитрий Белков · Solar">
+<meta property="og:title" content="Франкенстек или оркестр?">
+<meta property="og:description" content="Где на самом деле живут деньги в безопасной разработке. Интерактивный доклад со встроенным калькулятором синергии.">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20fill='%2313161D'/%3E%3Crect%20x='7'%20y='7'%20width='18'%20height='18'%20fill='%23F26A21'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#13161D; --ink2:#1B1F2A; --card:#212634; --line:#2C3342;
+    --orange:#F26A21; --orange2:#F58A4B; --steel:#9AA6B5; --white:#FFFFFF; --mute:#7A8493;
+    --inkt:#1B1F27; --light:#FFFFFF; --panel:#F3F5F8; --lline:#E3E8EF; --lmute:#5C6775;
+    --disp:'Oswald','Arial Narrow',sans-serif; --body:'Manrope',-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;overflow:hidden;font-family:var(--body)}
+  /* ---- stage: fixed 1280x720, scaled to fit ---- */
+  #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;
+    transform-origin:center center;background:var(--ink);overflow:hidden}
+  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;
+    transition:opacity .35s ease;display:flex;flex-direction:column;
+    padding:64px 70px;}
+  .slide.active{opacity:1;visibility:visible}
+  .dark{background:var(--ink);color:var(--white)}
+  .light{background:var(--light);color:var(--inkt)}
+
+  .eyebrow{font-family:var(--disp);text-transform:uppercase;letter-spacing:.16em;
+    font-weight:600;font-size:15px;color:var(--orange);display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .eyebrow::before{content:"";width:13px;height:13px;background:var(--orange);display:inline-block}
+  .sq{width:24px;height:24px;background:var(--orange);display:block;margin-bottom:22px}
+  h1{font-family:var(--disp);font-weight:700;line-height:1.04;letter-spacing:.005em}
+  .title-xl{font-size:74px}
+  .title-l{font-size:54px}
+  .title-m{font-size:46px}
+  .lede{color:var(--steel);font-size:25px;font-weight:400;line-height:1.35;max-width:920px;margin-top:16px}
+  .lede.dk{color:var(--lmute)}
+
+  .footer{position:absolute;left:70px;bottom:54px;font-family:var(--disp);
+    text-transform:uppercase;letter-spacing:.08em;font-size:18px;color:var(--white)}
+  .footer .o{color:var(--orange)}
+  .rule{width:230px;height:2px;background:var(--ink2);position:absolute;left:72px;bottom:96px}
+
+  /* vote cards */
+  .qcards{display:flex;gap:26px;margin-top:34px}
+  .qcard{flex:1;background:var(--ink2);border-radius:14px;padding:26px 28px;display:flex;gap:20px;align-items:flex-start}
+  .qcard .num{font-family:var(--disp);font-weight:700;font-size:54px;color:var(--orange);line-height:.9}
+  .qcard .qt{font-weight:700;font-size:23px;color:var(--white);line-height:1.2}
+  .qcard .qs{color:var(--steel);font-size:16px;margin-top:10px}
+  .bigstat{margin-top:40px;display:flex;align-items:center;gap:22px}
+  .bigstat .v{font-family:var(--disp);font-weight:700;font-size:84px;color:var(--orange);line-height:.9}
+  .bigstat .l{color:var(--steel);font-size:24px;max-width:640px}
+  .src{position:absolute;left:70px;bottom:46px;font-size:14px;font-style:italic;color:#6C7682}
+
+  /* frankenstack chips */
+  .chips{display:flex;gap:0;align-items:stretch;margin-top:30px}
+  .chip{background:var(--panel);border:1px solid var(--lline);border-radius:12px;
+    padding:0 26px;height:96px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:var(--disp);font-weight:600;font-size:21px;color:var(--inkt);min-width:230px}
+  .x{display:flex;align-items:center;color:var(--steel);font-size:26px;padding:0 16px}
+  .quote{margin-top:46px;border-left:5px solid var(--orange);padding:8px 0 8px 26px;
+    font-family:var(--disp);font-weight:500;font-style:normal;font-size:31px;color:var(--inkt);line-height:1.25;max-width:1040px}
+
+  /* myth layout */
+  .myth{display:flex;gap:50px;margin-top:14px;flex:1}
+  .statbox{width:520px;background:var(--ink);border-radius:14px;padding:34px 36px;display:flex;flex-direction:column;justify-content:center}
+  .statbox .v{font-family:var(--disp);font-weight:700;color:var(--orange);line-height:.95}
+  .statbox .v.huge{font-size:96px}
+  .statbox .v.mid{font-size:48px}
+  .statbox .l{color:var(--white);font-size:22px;margin-top:18px;line-height:1.3}
+  .revcol{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding-top:6px}
+  .rev-tag{font-family:var(--disp);text-transform:uppercase;letter-spacing:.16em;font-weight:600;font-size:15px;color:var(--orange);margin-bottom:14px}
+  .rev{font-family:var(--disp);font-weight:600;font-size:30px;color:var(--inkt);line-height:1.22}
+  .bul{margin-top:24px;display:flex;flex-direction:column;gap:16px}
+  .bul .li{display:flex;gap:14px;align-items:flex-start;font-size:20px;color:var(--inkt)}
+  .bul .dot{width:14px;height:14px;border-radius:50%;background:var(--orange);margin-top:7px;flex:none}
+
+  /* orchestra */
+  .ostats{display:flex;gap:24px;margin-top:30px}
+  .ostat{flex:1;background:var(--panel);border-radius:14px;border-top:4px solid var(--orange);padding:28px 26px}
+  .ostat .n{font-family:var(--disp);font-weight:700;font-size:50px;color:var(--inkt);line-height:1}
+  .ostat .l1{font-weight:700;font-size:21px;color:var(--inkt);margin-top:14px}
+  .ostat .l2{font-size:16px;color:var(--lmute);margin-top:6px}
+  .cap{margin-top:34px;font-style:italic;color:var(--lmute);font-size:18px}
+
+  /* comes with */
+  .cwgrid{display:flex;flex-wrap:wrap;gap:30px 56px;margin-top:30px;max-width:1140px}
+  .cw{width:520px;display:flex;gap:18px;align-items:flex-start}
+  .cw .dot{width:26px;height:26px;border-radius:50%;background:var(--orange);flex:none;margin-top:4px}
+  .cw h4{font-family:var(--disp);font-weight:600;font-size:24px;color:var(--inkt)}
+  .cw p{font-size:18px;color:var(--lmute);margin-top:6px;line-height:1.35}
+
+  /* close vote */
+  .votebox{margin-top:40px;background:var(--ink2);border-radius:14px;padding:24px 30px;
+    font-family:var(--disp);font-weight:600;font-size:26px;color:var(--white);display:inline-block}
+  .solists{color:var(--orange);font-weight:700}
+
+  /* ---------- CALCULATOR SLIDE ---------- */
+  .calc{display:flex;gap:40px;margin-top:8px;flex:1}
+  .calc-inp{width:560px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:12px;align-content:start}
+  .ic{background:var(--ink2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .ic label{display:block;font-size:13px;color:var(--steel);margin-bottom:7px;line-height:1.15;min-height:30px}
+  .ic .r{display:flex;align-items:center;gap:9px}
+  .ic input[type=number]{width:74px;background:var(--card);border:1px solid var(--line);color:var(--white);
+    font-family:var(--disp);font-weight:600;font-size:19px;border-radius:7px;padding:5px 7px;text-align:right}
+  .ic input[type=number]:focus{outline:none;border-color:var(--orange)}
+  .ic .u{font-size:12px;color:var(--mute)}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:4px;background:var(--line);outline:none;min-width:0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--orange);cursor:pointer;border:3px solid var(--ink)}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--orange);cursor:pointer;border:3px solid var(--ink)}
+  .calc-out{flex:1;display:flex;flex-direction:column;gap:14px}
+  .hero{background:linear-gradient(135deg,#20242f,#171b24);border:1px solid var(--line);border-radius:14px;padding:22px 26px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;background:radial-gradient(circle,rgba(242,106,33,.22),transparent 70%)}
+  .hero .k{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em;font-size:14px;color:var(--steel)}
+  .hero .big{font-family:var(--disp);font-weight:700;font-size:62px;color:var(--orange);line-height:1;margin:4px 0}
+  .hero .s{color:var(--steel);font-size:16px}
+  .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cst{background:var(--ink2);border:1px solid var(--line);border-top:3px solid var(--orange);border-radius:11px;padding:13px 15px}
+  .cst .n{font-family:var(--disp);font-weight:700;font-size:30px;color:var(--white);line-height:1}
+  .cst .l{font-size:13px;color:var(--steel);margin-top:5px}
+  .cstrip{background:var(--ink2);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:11px;padding:11px 15px;display:flex;gap:13px;align-items:center}
+  .cstrip b{font-family:var(--disp);color:var(--orange);font-size:24px;flex:none}
+  .cstrip span{color:var(--steel);font-size:14px;line-height:1.3}
+
+  /* frags */
+  .frag{opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .4s ease}
+  .frag.show{opacity:1;transform:none}
+
+  /* ---------- CHROME ---------- */
+  #bar{position:fixed;left:0;top:0;height:4px;background:var(--orange);width:0;z-index:40;transition:width .3s}
+  .chrome{position:fixed;z-index:40;color:var(--steel);font-family:var(--disp);font-size:15px;
+    letter-spacing:.05em;-webkit-user-select:none;user-select:none}
+  #counter{left:20px;bottom:16px}
+  #nav{right:20px;bottom:14px;display:flex;gap:10px}
+  #nav button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(27,31,42,.7);
+    color:var(--white);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+  #nav button:hover{border-color:var(--orange);color:var(--orange)}
+  #hint{left:50%;bottom:16px;transform:translateX(-50%);font-size:13px;color:var(--mute);
+    background:rgba(27,31,42,.7);padding:6px 14px;border-radius:20px;backdrop-filter:blur(4px);
+    transition:opacity .6s;text-align:center}
+  #notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(10,12,16,.96);
+    color:#D6DBE2;padding:18px 26px 22px;z-index:60;display:none;border-top:2px solid var(--orange);
+    font-family:var(--body);font-size:17px;line-height:1.5;white-space:pre-wrap}
+  #notes b{color:var(--orange);font-family:var(--disp);letter-spacing:.05em;text-transform:uppercase;font-size:13px;display:block;margin-bottom:8px}
+  #blank{position:fixed;inset:0;background:#000;z-index:90;display:none}
+  #help{position:fixed;inset:0;background:rgba(10,12,16,.92);z-index:80;display:none;
+    align-items:center;justify-content:center}
+  #help .box{background:var(--ink2);border:1px solid var(--line);border-radius:16px;padding:34px 40px;max-width:560px;color:var(--white)}
+  #help h3{font-family:var(--disp);color:var(--orange);font-size:24px;margin-bottom:18px;letter-spacing:.05em}
+  #help table{width:100%;border-collapse:collapse}
+  #help td{padding:7px 0;font-size:17px;border-bottom:1px solid var(--line)}
+  #help td.k{color:var(--orange);font-family:var(--disp);width:200px;letter-spacing:.04em}
+  #help .close{margin-top:20px;color:var(--mute);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="bar"></div>
+
+<div id="stage">
+
+  <!-- 1 TITLE -->
+  <section class="slide dark" data-notes="Коллеги, добрый день. Меня зовут Дмитрий, компания Solar.
+
+Многие из вас уже пилотировали наши инструменты. И, кажется, мы вас немного обманули. Не специально — так устроен сам формат пилота.
+
+Сегодня я не продаю продукты — это сделают мои коллеги после меня. Я расскажу то, что не видно ни в одном пилоте по отдельности: где на самом деле живут деньги.">
+    <span class="sq"></span>
+    <h1 class="title-xl">Франкенстек<br>или оркестр?</h1>
+    <p class="lede">Почему пилоты сказали вам неправду — и где на самом деле живут деньги</p>
+    <div class="rule"></div>
+    <div class="footer">Дмитрий Белков &nbsp;·&nbsp; <span class="o">Solar</span></div>
+  </section>
+
+  <!-- 2 VOTE 1 -->
+  <section class="slide dark" data-notes="Прежде чем начну — два вопроса, ответьте руками.
+
+Первый: сколько отдельных консолей и инструментов жонглирует ваша команда безопасной разработки? Один-три? Четыре-семь? Восемь и больше?
+
+Второй: поднимите руку, кого пилот какого-то инструмента — честно — разочаровал. (пауза)
+
+Спасибо. Запомните этот лес рук. Среднее по индустрии — почти одиннадцать консолей на команду.">
+    <div class="eyebrow">Разминка · руки в зал</div>
+    <h1 class="title-m">Два вопроса. Поднимите руку.</h1>
+    <div class="qcards">
+      <div class="qcard"><div class="num">1</div><div><div class="qt">Сколько отдельных консолей у вашей команды?</div><div class="qs">1–3 &nbsp;·&nbsp; 4–7 &nbsp;·&nbsp; 8 и больше</div></div></div>
+      <div class="qcard"><div class="num">2</div><div><div class="qt">Кого из вас пилот инструмента разочаровал?</div><div class="qs">Поднимите руку честно</div></div></div>
+    </div>
+    <div class="bigstat frag"><div class="v">≈11</div><div class="l">консолей безопасности — в среднем на команду по индустрии</div></div>
+    <div class="src">Источник: Microsoft / Omdia, State of the SOC 2026</div>
+  </section>
+
+  <!-- 3 FRANKENSTACK -->
+  <section class="slide light" data-notes="Вот типичный ландшафт. Хороший сканер. Рядом — другой. Сбоку — платформа. Отдельно — контейнеры. И всё это сшито вручную: проводами, выгрузками, экспортами в Excel.
+
+Это Франкенстек — монстр из хороших кусков. И скажу честно: мы сами годами продавали вам отдельные зубы этой гребёнки.
+
+Проблема не в зубах. Проблема в том, что между ними.">
+    <div class="eyebrow">Наш общий монстр</div>
+    <h1 class="title-l">Франкенстек</h1>
+    <p class="lede dk">Хорошие инструменты, сшитые вручную. Проводами. Экспортами в Excel.</p>
+    <div class="chips">
+      <div class="chip">SAST · SCA · OSA</div><div class="x">✕</div>
+      <div class="chip">ASOC · ASPM</div><div class="x">✕</div>
+      <div class="chip">Контейнеры · runtime</div><div class="x">✕</div>
+      <div class="chip">Комплаенс</div>
+    </div>
+    <div class="quote frag">«Мы и сами годами продавали вам отдельные зубы этой гребёнки.<br>Проблема не в зубах. Проблема в том, что между ними.»</div>
+  </section>
+
+  <!-- 4 MYTH 1 -->
+  <section class="slide light" data-notes="Миф первый, который вы вынесли из пилота: SAST и SCA — это шум и ложные срабатывания. (пауза) И вы правы. Для голого сканера.
+
+Независимое исследование на трёх тысячах репозиториев: больше девяноста процентов находок традиционного SAST — ложные. Ручной разбор одной находки — около десяти минут. Умножьте на ваш поток.
+
+Это не проблема сканера. Это проблема того, что между сканером и человеком ничего нет. У нас там стоит derTriage — он снимает шум до того, как находка дойдёт до инженера.">
+    <div class="eyebrow">Миф 1</div>
+    <h1 class="title-l">«SAST и SCA — это шум»</h1>
+    <div class="myth">
+      <div class="statbox">
+        <div class="v huge">91 %</div>
+        <div class="l">находок традиционного SAST — ложные срабатывания</div>
+        <div style="color:#8A93A0;font-size:13px;font-style:italic;margin-top:18px">Ghost Security, «Exorcising the SAST Demons», 2025 (≈3000 репозиториев)</div>
+      </div>
+      <div class="revcol frag">
+        <div class="rev-tag">Переворот</div>
+        <div class="rev">Правда — для голого сканера.<br>derTriage снимает шум до того, как находка дойдёт до инженера.</div>
+        <div class="bul">
+          <div class="li"><span class="dot"></span><span>≈ 10 минут — ручной разбор одной находки</span></div>
+          <div class="li"><span class="dot"></span><span>Умножьте на ваш поток находок</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 MYTH 2 -->
+  <section class="slide light" data-notes="Миф второй: искусственный интеллект в триаже и автофиксе — это маркетинг.
+
+Разница простая. Одно дело — найти уязвимость. Другое — отдать разработчику готовый фикс, диф, который он принимает одним кликом. derCodeFix делает второе. vampyBro добавляет контекст и приоритет.
+
+Мы меряем не скорость находки — мы меряем скорость исправления. Именно на этой «последней миле» умирают почти все программы безопасной разработки.">
+    <div class="eyebrow">Миф 2</div>
+    <h1 class="title-l">«ИИ в триаже и фиксе — маркетинг»</h1>
+    <div class="myth">
+      <div class="statbox">
+        <div class="v mid">найти&nbsp;≠&nbsp;исправить</div>
+        <div class="l">пилот меряет обнаружение. Бизнес платит за исправление.</div>
+      </div>
+      <div class="revcol frag">
+        <div class="rev-tag">Переворот</div>
+        <div class="rev">Разница между «нашли уязвимость» и «отдали готовый фикс».</div>
+        <div class="bul">
+          <div class="li"><span class="dot"></span><span>derCodeFix → готовый diff, принимается одним кликом</span></div>
+          <div class="li"><span class="dot"></span><span>vampyBro → контекст и приоритет находки</span></div>
+          <div class="li"><span class="dot"></span><span>Метрика: time-to-fix, а не time-to-find</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 MYTH 3 -->
+  <section class="slide light" data-notes="Миф третий: ASPM — это для энтерпрайза, это ещё один дашборд. Нет.
+
+ASPM — это не дашборд. Это управленческий слой. Помните одиннадцать консолей с первого вопроса? ASPM сводит их в один язык метрик — тот, который понимает совет директоров.
+
+И цифра: аналитик тратит больше четверти времени просто на разбор ложных. Hexway превращает это время обратно в работу. Это не энтерпрайз-фича. Это ваш фонд оплаты труда.">
+    <div class="eyebrow">Миф 3</div>
+    <h1 class="title-l">«ASPM нужен только энтерпрайзу»</h1>
+    <div class="myth">
+      <div class="statbox">
+        <div class="v huge">25 %+</div>
+        <div class="l">рабочего времени аналитика уходит на разбор ложных срабатываний</div>
+        <div style="color:#8A93A0;font-size:13px;font-style:italic;margin-top:18px">Trend Micro, опрос SOC-команд</div>
+      </div>
+      <div class="revcol frag">
+        <div class="rev-tag">Переворот</div>
+        <div class="rev">ASPM — не дашборд. Это управленческий слой.<br>11 консолей → 1 язык метрик.</div>
+        <div class="bul">
+          <div class="li"><span class="dot"></span><span>Единый язык для совета директоров</span></div>
+          <div class="li"><span class="dot"></span><span>Hexway возвращает это время в работу</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 MYTH 4 -->
+  <section class="slide light" data-notes="Миф четвёртый, самый дорогой: код мы проверили, а рантайм — отдельная история, отдельная команда.
+
+Вот цифра, классика IBM и NIST: дефект, доехавший до продакшена, стоит в шестьдесят-сто раз дороже, чем пойманный на старте.
+
+Luntry замыкает контур — от кода до рантайма. И видит связи, которые поодиночке не видит ни сканер кода, ни защита рантайма. Один путь: код → система → производство → деньги.">
+    <div class="eyebrow">Миф 4</div>
+    <h1 class="title-l">«Код закрыли — рантайм отдельно»</h1>
+    <div class="myth">
+      <div class="statbox">
+        <div class="v huge">60–100×</div>
+        <div class="l">стоимость дефекта в проде против этапа проектирования</div>
+        <div style="color:#8A93A0;font-size:13px;font-style:italic;margin-top:18px">IBM Systems Sciences Institute / NIST (оценка, иллюстративно)</div>
+      </div>
+      <div class="revcol frag">
+        <div class="rev-tag">Переворот</div>
+        <div class="rev">Luntry замыкает контур code → runtime.<br>Видит связи, которых нет ни у кода, ни у рантайма поодиночке.</div>
+        <div class="bul">
+          <div class="li"><span class="dot"></span><span>Один путь: код → система → производство → деньги</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 SEAM -->
+  <section class="slide dark" data-notes="И вот здесь — главная мысль. Сложите четыре мифа. Каждый из них честен — внутри своего силоса. И каждый слеп.
+
+Потому что деньги живут не в инструментах. Деньги живут в стыках между ними.
+
+А пилот одного инструмента стык увидеть не может — по определению. Поэтому ваши пилотные выводы не врут. Они просто неполные." style="justify-content:center">
+    <span class="sq"></span>
+    <h1 class="title-xl">Деньги живут в стыках</h1>
+    <p class="lede frag">Пилот одного инструмента стык увидеть не может — по определению.<br>Поэтому ваши выводы не врут. Они просто неполные.</p>
+  </section>
+
+  <!-- 9 ORCHESTRA -->
+  <section class="slide light" data-notes="Теперь — оркестр. Те же самые инструменты. Но играют в один поток, без ручных переносов между консолями.
+
+Простой пример, цифры иллюстративные — подставьте свои. Пять тысяч находок в месяц, десять минут на разбор — это больше восьмисот часов. Автотриаж снимает девяносто процентов. Высвобождается порядка семисот пятидесяти часов в месяц — это четыре-пять человек. Плюс одиннадцать консолей превращаются в одну.
+
+Вот это и есть синергия. Её не покажет ни один отдельный пилот. (далее — посчитаем на ваших числах)">
+    <div class="eyebrow">Те же инструменты — один поток</div>
+    <h1 class="title-l">Оркестр</h1>
+    <div class="ostats frag">
+      <div class="ostat"><div class="n">~750 ч/мес</div><div class="l1">высвобождено на триаже</div><div class="l2">при автоотсеве 90%</div></div>
+      <div class="ostat"><div class="n">≈4–5 FTE</div><div class="l1">возвращено в работу</div><div class="l2">из рутины — в реальные риски</div></div>
+      <div class="ostat"><div class="n">11 → 1</div><div class="l1">консоль</div><div class="l2">один язык для совета директоров</div></div>
+    </div>
+    <div class="cap">Иллюстративный пример: 5000 находок/мес × 10 мин. Дальше — посчитаем на ваших числах →</div>
+  </section>
+
+  <!-- 10 CALCULATOR -->
+  <section class="slide dark" data-notes="А теперь — посчитайте на своих числах. Прямо сейчас.
+
+Двигайте ползунки: ваш поток находок, минуты на разбор, какой процент снимает автотриаж, стоимость инженеро-часа. Слева — ваши данные, справа — сколько часов, людей и денег возвращает вертикаль за год.
+
+Цифры по умолчанию — отраслевые ориентиры. Подставьте свои из пилота — и вы увидите свою экономию, а не мою.">
+    <div class="eyebrow">Посчитайте на своих числах</div>
+    <h1 class="title-m" style="font-size:38px;margin-bottom:4px">Калькулятор синергии</h1>
+    <div class="calc">
+      <div class="calc-inp">
+        <div class="ic"><label>Находок в месяц</label><div class="r"><input type="range" id="f_r" min="200" max="50000" step="100" value="5000"><input type="number" id="f" value="5000"><span class="u">шт</span></div></div>
+        <div class="ic"><label>Минут на разбор одной находки</label><div class="r"><input type="range" id="m_r" min="2" max="30" step="1" value="10"><input type="number" id="m" value="10"><span class="u">мин</span></div></div>
+        <div class="ic"><label>Автоотсев ИИ-триажем (derTriage)</label><div class="r"><input type="range" id="a_r" min="40" max="98" step="1" value="90"><input type="number" id="a" value="90"><span class="u">%</span></div></div>
+        <div class="ic"><label>Стоимость инженеро-часа</label><div class="r"><input type="range" id="c_r" min="800" max="6000" step="100" value="2500"><input type="number" id="c" value="2500"><span class="u">₽/ч</span></div></div>
+        <div class="ic"><label>Отдельных консолей сейчас</label><div class="r"><input type="range" id="k_r" min="1" max="20" step="1" value="11"><input type="number" id="k" value="11"><span class="u">шт</span></div></div>
+        <div class="ic"><label>Рабочих часов на инженера в год</label><div class="r"><input type="range" id="y_r" min="1200" max="2000" step="20" value="1680"><input type="number" id="y" value="1680"><span class="u">ч</span></div></div>
+      </div>
+      <div class="calc-out">
+        <div class="hero"><div class="k">Высвобождено на триаже</div><div class="big" id="hrsYear">—</div><div class="s">человеко-часов в год вместо ручного разбора шума</div></div>
+        <div class="cgrid">
+          <div class="cst"><div class="n" id="hrsMonth">—</div><div class="l">часов / месяц</div></div>
+          <div class="cst"><div class="n" id="fte">—</div><div class="l">FTE возвращено в работу</div></div>
+          <div class="cst"><div class="n" id="money">—</div><div class="l">₽ / год экономии ФОТ</div></div>
+          <div class="cst"><div class="n" id="consoles">—</div><div class="l">консоли → один язык</div></div>
+        </div>
+        <div class="cstrip"><b>60–100×</b><span>дефект в проде против проектирования. Контур code → runtime (Luntry) ловит раньше — экономия сверх этих цифр.</span></div>
+      </div>
+    </div>
+    <div class="src" style="color:#6C7682">Иллюстративно. Дефолты — отраслевые ориентиры (Ghost Security 2025; Microsoft/Omdia 2026; IBM/NIST). Не оферта.</div>
+  </section>
+
+  <!-- 11 COMES WITH -->
+  <section class="slide light" data-notes="И то, что идёт в комплекте — бесплатно, как побочный эффект вертикали.
+
+Соответствие ГОСТ и приказам ФСТЭК закрывается самой архитектурой, а не отдельным аудиторским проектом. Один контур ответственности вместо стыковки разных поставщиков. Единая метрика риска для совета директоров. И люди: меньше рутины — ниже выгорание и текучка.">
+    <div class="eyebrow">Бесплатно — как побочный эффект вертикали</div>
+    <h1 class="title-l">Что идёт в комплекте</h1>
+    <div class="cwgrid">
+      <div class="cw"><span class="dot"></span><div><h4>Комплаенс</h4><p>ГОСТ Р 56939 и приказы ФСТЭК закрываются архитектурой, а не отдельным аудиторским проектом</p></div></div>
+      <div class="cw"><span class="dot"></span><div><h4>Один контур</h4><p>Меньше вендоров, контрактов и точек отказа — единая ответственность</p></div></div>
+      <div class="cw"><span class="dot"></span><div><h4>Язык совета директоров</h4><p>Единая метрика риска вместо пяти несводимых отчётов</p></div></div>
+      <div class="cw"><span class="dot"></span><div><h4>Люди</h4><p>Меньше рутины — ниже выгорание и текучка дефицитных специалистов</p></div></div>
+    </div>
+  </section>
+
+  <!-- 12 RELAY / CLOSE -->
+  <section class="slide dark" data-notes="И последнее. Сейчас на сцену выйдут солисты — команды appScreener, Hexway, Luntry. Каждого из них вы уже знаете, кого-то пилотировали.
+
+Я прошу об одном: слушайте их не как четыре отдельных инструмента, а как оркестр.
+
+И вопрос на прощание — тот же, что в начале: кто из вас сейчас передумал насчёт своего пилотного вывода? (пауза, руки) Спасибо. Передаю эстафету." style="justify-content:center">
+    <span class="sq"></span>
+    <h1 class="title-l">Соло и оркестр<br>звучат по-разному</h1>
+    <p class="lede">Сейчас выйдут солисты — <span class="solists">appScreener, Hexway, Luntry</span>.<br>Каждого вы знаете. Слушайте, как они звучат вместе.</p>
+    <div class="votebox frag">Голосование: кто из вас сейчас передумал?</div>
+    <div class="footer">Дмитрий Белков &nbsp;·&nbsp; <span class="o">Solar</span></div>
+  </section>
+
+</div>
+
+<!-- chrome -->
+<div id="counter" class="chrome">1 / 12</div>
+<div id="nav" class="chrome"><button id="prev" aria-label="Назад">‹</button><button id="next" aria-label="Далее">›</button></div>
+<div id="hint" class="chrome">→ / Space далее · ← назад · F полный экран · N заметки · B затемнить · ? помощь</div>
+<div id="notes"><b id="notesTitle">Заметки лектора</b><span id="notesBody"></span></div>
+<div id="blank"></div>
+<div id="help"><div class="box"><h3>Управление</h3>
+  <table>
+    <tr><td class="k">→ ↓ Space PageDown</td><td>Следующий шаг / слайд</td></tr>
+    <tr><td class="k">← ↑ PageUp</td><td>Назад</td></tr>
+    <tr><td class="k">Home / End</td><td>Первый / последний слайд</td></tr>
+    <tr><td class="k">F</td><td>Полноэкранный режим</td></tr>
+    <tr><td class="k">N или S</td><td>Заметки лектора</td></tr>
+    <tr><td class="k">B или .</td><td>Затемнить экран (пауза)</td></tr>
+    <tr><td class="k">? или H</td><td>Эта подсказка</td></tr>
+  </table>
+  <div class="close">Кликер: кнопки вперёд/назад обычно шлют PageDown/PageUp или стрелки — работают сразу.<br>Нажмите любую клавишу, чтобы закрыть.</div>
+</div></div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var slides=Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter=document.getElementById('counter');
+  var bar=document.getElementById('bar');
+  var notes=document.getElementById('notes'), notesBody=document.getElementById('notesBody');
+  var blank=document.getElementById('blank'), help=document.getElementById('help');
+  var cur=0, fragShown=0;
+
+  function fit(){
+    var s=Math.min(window.innerWidth/1280, window.innerHeight/720);
+    stage.style.transform='translate(-50%,-50%) scale('+s+')';
+  }
+  window.addEventListener('resize',fit); fit();
+
+  function fragsOf(i){return slides[i].querySelectorAll('.frag');}
+
+  function updateChrome(){
+    counter.textContent=(cur+1)+' / '+slides.length;
+    bar.style.width=((cur)/(slides.length-1)*100)+'%';
+    if(notes.style.display==='block'){
+      notesBody.textContent=slides[cur].getAttribute('data-notes')||'';
+    }
+  }
+
+  function activate(i, showAll){
+    slides[cur].classList.remove('active');
+    cur=i;
+    var sl=slides[cur]; sl.classList.add('active');
+    var fr=fragsOf(cur);
+    if(showAll){fr.forEach(function(f){f.classList.add('show');});fragShown=fr.length;}
+    else {fr.forEach(function(f){f.classList.remove('show');});fragShown=0;}
+    updateChrome();
+  }
+
+  function next(){
+    if(blank.style.display==='block'){blank.style.display='none';return;}
+    var fr=fragsOf(cur);
+    if(fragShown<fr.length){fr[fragShown].classList.add('show');fragShown++;}
+    else if(cur<slides.length-1){activate(cur+1,false);}
+  }
+  function prev(){
+    if(blank.style.display==='block'){blank.style.display='none';return;}
+    if(fragShown>0){fragShown--;fragsOf(cur)[fragShown].classList.remove('show');}
+    else if(cur>0){activate(cur-1,true);}
+  }
+  function goFirst(){activate(0,false);}
+  function goLast(){activate(slides.length-1,true);}
+
+  function toggleNotes(){
+    if(notes.style.display==='block'){notes.style.display='none';}
+    else{notes.style.display='block';notesBody.textContent=slides[cur].getAttribute('data-notes')||'';}
+  }
+  function toggleBlank(){blank.style.display=(blank.style.display==='block')?'none':'block';}
+  function toggleFull(){
+    if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||function(){})().catch&&document.documentElement.requestFullscreen(); }
+    else { document.exitFullscreen(); }
+  }
+  function toggleHelp(){help.style.display=(help.style.display==='flex')?'none':'flex';}
+
+  document.getElementById('next').addEventListener('click',next);
+  document.getElementById('prev').addEventListener('click',prev);
+
+  document.addEventListener('keydown',function(e){
+    if(help.style.display==='flex'){help.style.display='none';return;}
+    var t=e.target, typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT');
+    var k=e.key;
+    // navigation that always works (incl. presenter remotes)
+    if(k==='PageDown'){e.preventDefault();next();return;}
+    if(k==='PageUp'){e.preventDefault();prev();return;}
+    // when typing in calculator fields, let arrows/space edit the field
+    if(typing && (k==='ArrowLeft'||k==='ArrowRight'||k==='ArrowUp'||k==='ArrowDown'||k===' '||k==='Spacebar')) return;
+    if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='Spacebar'||k==='Enter'){e.preventDefault();next();}
+    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='Backspace'){e.preventDefault();prev();}
+    else if(k==='Home'){e.preventDefault();goFirst();}
+    else if(k==='End'){e.preventDefault();goLast();}
+    else if(k==='f'||k==='F'){toggleFull();}
+    else if(k==='n'||k==='N'||k==='s'||k==='S'){toggleNotes();}
+    else if(k==='b'||k==='B'||k==='.'){e.preventDefault();toggleBlank();}
+    else if(k==='?'||k==='h'||k==='H'){toggleHelp();}
+    else if(k==='Escape'){if(notes.style.display==='block')notes.style.display='none';}
+  });
+
+  // touch swipe (skip when starting on interactive controls)
+  var tx=0,ty=0,tracking=false;
+  stage.addEventListener('touchstart',function(e){
+    var t=e.target;
+    if(t&&(t.tagName==='INPUT'||t.tagName==='BUTTON')){tracking=false;return;}
+    tracking=true;tx=e.touches[0].clientX;ty=e.touches[0].clientY;
+  },{passive:true});
+  stage.addEventListener('touchend',function(e){
+    if(!tracking)return;tracking=false;
+    var dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){ dx<0?next():prev(); }
+  },{passive:true});
+
+  // fade the hint
+  setTimeout(function(){var h=document.getElementById('hint');if(h)h.style.opacity='0';},5500);
+
+  // ---- calculator ----
+  ['f','m','a','c','k','y'].forEach(function(id){
+    var num=document.getElementById(id), rng=document.getElementById(id+'_r');
+    rng.addEventListener('input',function(){num.value=rng.value;calc();});
+    num.addEventListener('input',function(){rng.value=num.value;calc();});
+  });
+  function fmt(n){return Math.round(n).toLocaleString('ru-RU');}
+  function money(n){ if(n>=1e6) return (n/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1})+' млн ₽'; return fmt(n)+' ₽'; }
+  function calc(){
+    var F=+document.getElementById('f').value||0, m=+document.getElementById('m').value||0,
+        a=(+document.getElementById('a').value||0)/100, c=+document.getElementById('c').value||0,
+        k=+document.getElementById('k').value||1, y=+document.getElementById('y').value||1680;
+    var sm=F*a*m/60, sy=sm*12;
+    document.getElementById('hrsYear').textContent=fmt(sy)+' ч';
+    document.getElementById('hrsMonth').textContent=fmt(sm);
+    document.getElementById('fte').textContent=(sy/y).toLocaleString('ru-RU',{maximumFractionDigits:1});
+    document.getElementById('money').textContent=money(sy*c);
+    document.getElementById('consoles').textContent=k+' → 1';
+  }
+  calc();
+
+  // init
+  slides[0].classList.add('active');
+  updateChrome();
+})();
+</script>
+</body>
+</html>
